@@ -12,7 +12,13 @@ fn endpoint() -> Option<String> {
         .ok()
         .and_then(|exe| std::fs::read_to_string(exe.with_file_name("update-url.txt")).ok());
     beside
-        .or_else(|| Some(option_env!("AEGIS_UPDATE_URL").unwrap_or(RELEASES).to_owned()))
+        .or_else(|| {
+            Some(
+                option_env!("AEGIS_UPDATE_URL")
+                    .unwrap_or(RELEASES)
+                    .to_owned(),
+            )
+        })
         .map(|s| s.trim().to_owned())
         .filter(|s| crate::allowed(s))
 }
