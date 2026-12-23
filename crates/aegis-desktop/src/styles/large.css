@@ -1,0 +1,6 @@
+html[data-aegis-large] {
+  --aegis-large: 1;
+}
+html[data-aegis-large] :is(p, blockquote, article li, main li) {
+  font-size: max(20px, 1.15rem) !important;
+}

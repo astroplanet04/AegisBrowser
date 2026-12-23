@@ -1,0 +1,6 @@
+html[data-aegis-mono] {
+  --aegis-mono: 1;
+}
+html[data-aegis-mono] body {
+  filter: grayscale(1) !important;
+}

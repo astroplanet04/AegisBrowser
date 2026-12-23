@@ -1,0 +1,59 @@
+[
+  {
+    "hash": "248f47568788ecc351da7e5e07064d4153b4f71e011364ae2c931ffeec4d1cc2",
+    "name": "model.enit.intgemm.alphas.bin",
+    "schema": 1760721477264,
+    "toLang": "it",
+    "version": "2.1",
+    "fileType": "model",
+    "fromLang": "en",
+    "attachment": {
+      "hash": "248f47568788ecc351da7e5e07064d4153b4f71e011364ae2c931ffeec4d1cc2",
+      "size": 31561787,
+      "filename": "model.enit.intgemm.alphas.bin",
+      "location": "main-workspace/translations-models/29ae0d70-5e37-49e8-8da6-3e2c58da61d1.bin",
+      "mimetype": "application/octet-stream"
+    },
+    "filter_expression": "",
+    "id": "6288df07-41c1-4f9e-ac49-6f0ca27ef021",
+    "last_modified": 1761148716084
+  },
+  {
+    "hash": "3ef0211d4ae6db21440892f180f2019fe2bfc110a330ffa9d2eca9665e4f2bc5",
+    "name": "vocab.enit.spm",
+    "schema": 1760721487129,
+    "toLang": "it",
+    "version": "2.1",
+    "fileType": "vocab",
+    "fromLang": "en",
+    "attachment": {
+      "hash": "3ef0211d4ae6db21440892f180f2019fe2bfc110a330ffa9d2eca9665e4f2bc5",
+      "size": 812724,
+      "filename": "vocab.enit.spm",
+      "location": "main-workspace/translations-models/d9d5ffa9-b919-4491-9ab6-3dec34459768.spm",
+      "mimetype": "text/plain"
+    },
+    "filter_expression": "",
+    "id": "993accf5-ec02-4e95-8d93-88fa8fa1b4e5",
+    "last_modified": 1761148716076
+  },
+  {
+    "hash": "8b21914804625b2777dae7fdb636eb78f02a3eb8b7bceaa50f29ac740961da93",
+    "name": "lex.50.50.enit.s2t.bin",
+    "schema": 1760721484991,
+    "toLang": "it",
+    "version": "2.1",
+    "fileType": "lex",
+    "fromLang": "en",
+    "attachment": {
+      "hash": "8b21914804625b2777dae7fdb636eb78f02a3eb8b7bceaa50f29ac740961da93",
+      "size": 4133192,
+      "filename": "lex.50.50.enit.s2t.bin",
+      "location": "main-workspace/translations-models/3730ff60-2291-4c87-888d-2dc4593b20db.bin",
+      "mimetype": "application/octet-stream"
+    },
+    "filter_expression": "",
+    "id": "4bfeb523-1b89-48fa-b645-32d06bf43c37",
+    "last_modified": 1761148716068
+  }
+]

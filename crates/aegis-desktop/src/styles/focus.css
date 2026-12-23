@@ -1,0 +1,8 @@
+html[data-aegis-focus] {
+  --aegis-focus: 1;
+}
+html[data-aegis-focus] :focus-visible {
+  outline: 3px solid #1666dd !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 3px #fff !important;
+}

@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Aegis</title>
+<style>__STYLE__</style>
+</head>
+<body>
+<header>
+<button id="tabSearch" aria-haspopup="dialog" title="Cerca schede" data-icon="down"></button>
+<div id="tabs" role="tablist" aria-label="Schede aperte"></div>
+<button id="railToggle" title="Allarga o stringi le schede" data-icon="right"></button>
+<button id="newTab" title="Nuova scheda" data-icon="plus"></button>
+<div id="space"></div>
+<button class="window" id="min" title="Riduci a icona" data-icon="minus"></button>
+<button class="window" id="max" title="Ingrandisci o ripristina" data-icon="square"></button>
+<button class="window" id="quit" title="Chiudi" data-icon="close"></button>
+</header>
+<nav aria-label="Navigazione">
+<button id="back" title="Indietro" data-icon="left"></button>
+<button id="forward" title="Avanti" data-icon="right"></button>
+<button id="reload" title="Ricarica" data-icon="reload"></button>
+<button id="home" title="Pagina iniziale" data-icon="home"></button>
+<form id="location" autocomplete="off">
+<span id="statusIcon" data-icon="search"></span>
+<input id="addr" list="suggestions" aria-label="Indirizzo" placeholder="Indirizzo o ricerca" spellcheck="false">
+<button type="button" id="chromeStore" title="Installazione dal Chrome Web Store" hidden>Store</button>
+<button id="readPage" type="button" aria-haspopup="dialog" aria-label="Lettura DSA" title="Lettura DSA" hidden>Aa</button>
+<button id="translate" type="button" aria-haspopup="dialog" title="Traduci pagina" data-icon="translate" hidden><span></span></button>
+<button id="speak" type="button" title="Leggi ad alta voce" data-icon="speaker" hidden></button>
+<button id="star" type="button" title="Aggiungi ai preferiti" data-icon="star"></button>
+</form>
+<button id="shield" title="Blocco tracciatori" aria-haspopup="menu" data-icon="shield" hidden><b id="shieldCount" hidden></b></button>
+<div id="pins" aria-label="Estensioni fissate" role="group" hidden></div>
+<button id="addons" title="Estensioni" data-icon="extensions" aria-haspopup="dialog" aria-expanded="false"></button>
+<button id="sideToggle" title="Pannello laterale" data-icon="panel"></button>
+<button id="bookmarks" title="Preferiti" data-icon="book"></button>
+<button id="more" title="Menu di Aegis" aria-haspopup="menu" data-icon="more"></button>
+</nav>
+<div id="bookmarkBar" hidden></div>
+<div id="side" role="complementary" aria-label="Pannello laterale" hidden>
+<div class="sideHead"><div id="sideApps"></div><button id="sideClose" type="button" title="Chiudi pannello" data-icon="close"></button></div>
+<textarea id="notes" placeholder="Appunti: restano salvati su questo PC." hidden></textarea>
+</div>
+<div id="hoverCard" hidden></div>
+<main id="start">
+<canvas id="landscape" aria-hidden="true"></canvas>
+<div id="center">
+<div id="clock"></div>
+<div id="today"></div>
+<h1><span data-icon="logo"></span>Aegis</h1>
+<form id="search" autocomplete="off">
+<label id="provider" title="Cambia motore di ricerca"><span data-icon="search"></span><span data-icon="down"></span><select id="quickEngine" aria-label="Motore di ricerca della nuova scheda"></select></label>
+<input id="q" list="suggestions" aria-label="Cerca sul web" spellcheck="false">
+<button title="Cerca" data-icon="right"></button>
+</form>
+<div id="links"></div>
+<p id="blockedTotal"></p>
+</div>
+<button id="customize" data-icon="sliders" title="Personalizza nuova scheda" aria-label="Personalizza nuova scheda"></button>
+</main>
+<section id="library" hidden>
+<aside>
+<strong><span data-icon="logo"></span>Aegis</strong>
+<button data-mode="saved" data-icon="star">Preferiti</button>
+<button data-mode="recent" data-icon="history">Cronologia</button>
+<button data-mode="sessions" data-icon="windows">Sessioni</button>
+<button data-mode="extensions" data-icon="extensions">Estensioni</button>
+<button data-mode="privacy" data-icon="shield">Privacy</button>
+<button data-mode="settings" data-icon="settings">Impostazioni</button>
+</aside>
+<div id="content">
+<h2></h2>
+<div id="historyNav" hidden>
+  <div role="group" aria-label="Sezione della cronologia">
+    <button id="visits" aria-pressed="true">Pagine visitate</button>
+    <button id="dismissed" aria-pressed="false">Schede chiuse <span id="closedCount">0</span></button>
+  </div>
+  <button id="reopenAll" data-icon="reload" hidden>Riapri tutte</button>
+</div>
+<div id="listTools">
+<label class="filter"><span data-icon="search"></span><input id="filter" aria-label="Filtra per titolo o sito" placeholder="Filtra per titolo o sito"></label>
+<button id="clear" class="outline">Cancella cronologia</button>
+<button id="forgetClosed" class="outline" hidden>Svuota elenco</button>
+</div>
+<button id="importButton" class="outline" type="button" hidden>Importa da un altro browser</button>
+<div id="results"></div>
+<section id="privacy" aria-label="Privacy" hidden>
+<div class="big" id="privacyTotal">0</div>
+<p>richieste di pubblicità e tracciamento fermate da quando hai aperto Aegis.</p>
+<h3>Domini più bloccati</h3>
+<div id="privacyTop"></div>
+<p><button type="button" class="outline" id="privacyPermissions">Permessi dei siti</button></p>
+</section>
+<section id="importer" aria-label="Importa preferiti" hidden>
+<p>Vengono letti solo i preferiti. Le password si importano in Bitwarden da un file CSV.</p>
+<div id="importList"></div>
+<p><button type="button" class="outline" id="importFile">Da file HTML esportato…</button> <span id="importStatus" role="status"></span></p>
+</section>
+<section id="sessions" hidden>
+<div class="sessionNav" role="group" aria-label="Origine delle schede">
+<button data-source="browser">Da un browser</button><button data-source="archive">Salvate</button><button data-source="paste">Incolla</button>
+</div>
+<div id="sessionBrowser">
+<div class="sourcePick">
+<label>Browser<select id="sourceBrowser"></select></label>
+<label>Profilo<select id="sourceProfile"></select></label>
+<button id="updateSources" class="outline" type="button" title="Aggiorna elenco" data-icon="reload"></button>
+</div>
+<div class="sourcePick">
+<label>Salvataggio<select id="sourceFile"></select></label><button class="outline" id="readSource">Anteprima</button>
+</div>
+<p class="muted">Solo schede HTTPS. Password, cookie e accessi restano nel browser di origine.</p>
+</div>
+<div id="sessionArchive" hidden>
+<div class="sourcePick"><label>Sessioni su questo PC<select id="archiveList"></select></label><button class="outline" id="deleteArchive">Elimina</button></div>
+<div class="sourcePick"><label>Salva le schede aperte<input id="currentName" placeholder="Nome della sessione" maxlength="70"></label><button class="outline" id="captureSession">Salva schede</button></div>
+</div>
+<div id="sessionPaste" hidden>
+<textarea id="pasteTabs" maxlength="500000" rows="4" aria-label="Indirizzi delle schede" placeholder="Incolla un indirizzo HTTPS per riga"></textarea>
+<button id="parseTabs" class="outline">Anteprima</button>
+</div>
+<p id="sourceStatus" role="status"></p>
+<div id="sessionChoice" hidden>
+<div class="sourcePick"><label>Finestra<select id="sourceWindow"></select></label>
+<label>Filtra schede<input id="sessionFilter" placeholder="Titolo o sito" autocomplete="off"></label></div>
+<div class="selectionRow"><label><input id="chooseAll" type="checkbox"> Tutte le visibili</label><label><input id="skipDuplicates" type="checkbox"> Salta duplicati</label></div>
+<div class="group" id="sourceTabs"></div>
+<div class="sourcePick" id="copyToArchive"><label>Nome della copia<input id="sessionName" maxlength="70"></label><button class="outline" id="storeSource">Salva copia</button></div>
+<div class="openSelection"><span id="selectionCount" role="status"></span><button id="openSource" class="primary">Apri schede</button></div>
+<p class="muted">Le finestre si riuniscono qui. Aegis conserva le schede già aperte e carica solo quella selezionata.</p>
+</div>
+</section>
+<section id="extensions" hidden>
+  <div class="addonSearch filter"><span data-icon="search"></span><input type="search" id="searchAddons" placeholder="Cerca estensioni e strumenti" aria-label="Cerca estensioni e strumenti"></div>
+  <div class="mvHeader">
+    <h3>Le tue estensioni</h3>
+    <div class="storeLinks">
+      <button id="pickExtension" class="outline" data-icon="extensions">Carica cartella</button>
+      <button id="installFromStore" class="primary" data-icon="plus">Dal Web Store</button>
+    </div>
+  </div>
+  <div id="mvList"></div>
+  <div class="storeLinks secondary">
+    <button id="getBitwarden" data-icon="vault">Bitwarden da GitHub</button>
+    <button id="openChromeProfile" title="Apri la gestione delle estensioni in Google Chrome, con un profilo dedicato ad Aegis">Chrome separato ↗</button>
+  </div>
+  <p id="mvStatus" role="status"></p>
+  <button class="outline" id="retryStore" hidden>Riprova o apri in Chrome</button>
+  <div class="extensionIntro"><span id="styleCount" role="status"></span><button class="outline" id="resetStyles">Disattiva gli stili</button></div>
+  <div class="group">
+    <label><span data-icon="link"></span><span>Link sottolineati<small>Distingui i collegamenti anche senza colore.</small></span><input id="style-links" type="checkbox"></label>
+    <label><span data-icon="text"></span><span>Lettura comoda<small>Aumenta la distanza tra le righe e le parole dei paragrafi.</small></span><input id="style-reading" type="checkbox"></label>
+    <label><span data-icon="motion"></span><span>Movimento ridotto<small>Riduce le animazioni e le transizioni CSS delle pagine.</small></span><input id="style-motion" type="checkbox"></label>
+    <label><span data-icon="focus"></span><span>Focus visibile<small>Evidenzia con un bordo blu i controlli selezionati da tastiera.</small></span><input id="style-focus" type="checkbox"></label>
+    <label><span data-icon="moon"></span><span>Modalità notte<small>Scurisce le pagine chiare e mantiene i colori di foto e video.</small></span><input id="style-night" type="checkbox"></label>
+    <label><span data-icon="sun"></span><span>Luce calda<small>Riduce i toni freddi durante la lettura.</small></span><input id="style-warm" type="checkbox"></label>
+    <label><span data-icon="mono"></span><span>Scala di grigi<small>Elimina i colori lasciando visibili immagini e video.</small></span><input id="style-mono" type="checkbox"></label>
+    <label><span data-icon="large"></span><span>Testo grande<small>Porta il corpo dei paragrafi ad almeno 20 pixel.</small></span><input id="style-large" type="checkbox"></label>
+    <label><span data-icon="column"></span><span>Colonna di lettura<small>Limita le righe degli articoli a 68 caratteri circa.</small></span><input id="style-column" type="checkbox"></label>
+    <label><span data-icon="photo"></span><span>Nascondi immagini<small>Nasconde foto e sfondi delle pagine senza bloccare i download.</small></span><input id="style-images" type="checkbox"></label>
+    <label><span data-icon="hide"></span><span>Nascondi pubblicità<small>Nasconde riquadri pubblicitari comuni. Non blocca le richieste di rete.</small></span><input id="style-ads" type="checkbox"></label>
+    <label><span data-icon="cinema"></span><span>YouTube senza distrazioni<small>Nasconde suggerimenti laterali, commenti e Shorts su YouTube.</small></span><input id="style-cinema" type="checkbox"></label>
+    <label><span data-icon="font"></span><span>Caratteri leggibili<small>Usa Verdana per paragrafi e intestazioni.</small></span><input id="style-font" type="checkbox"></label>
+    <label><span data-icon="code"></span><span>Codice a capo<small>Adatta righe lunghe e blocchi di codice alla finestra.</small></span><input id="style-wrap" type="checkbox"></label>
+    <label><span data-icon="print"></span><span>Stampa con indirizzi<small>Aggiunge gli indirizzi dei link esterni dopo il testo in stampa.</small></span><input id="style-printlinks" type="checkbox"></label>
+    <label><span data-icon="contrast"></span><span>Contrasto aumentato<small>Rende più marcati i contrasti della pagina.</small></span><input id="style-contrast" type="checkbox"></label>
+  </div>
+  <p>Gli stili valgono per tutte le schede HTTPS e restano attivi fino alla disattivazione.</p>
+  <h3 id="actionsTitle">Strumenti su richiesta</h3>
+  <div class="group" id="actionList"></div>
+  <p id="noAddons" hidden>Nessun risultato. Prova con un altro nome.</p>
+  <p id="styleWarning" hidden role="alert">Estensioni non disponibili. Verifica l’installazione di Aegis e WebView2.</p>
+</section>
+<section id="downloads" aria-label="Download" hidden><div id="downloadList"></div></section>
+<section id="permissions" aria-label="Permessi dei siti" hidden><div id="permissionList"></div></section>
+<p id="recoveryHint" hidden>Qui trovi le ultime 20 schede chiuse in questa sessione. Con Ctrl+Maiusc+T riapri la più recente.</p>
+<section id="readerSettings" aria-label="Preferenze di lettura" hidden>
+  <div class="readBar">
+    <button id="readBack" data-icon="left">Impostazioni</button>
+    <button id="readReset" type="button">Ripristina valori</button>
+  </div>
+  <div class="readMain group">
+    <label for="readAuto"><span>Attiva su tutte le pagine<small>Puoi cambiare la singola scheda con il pulsante Aa.</small></span><input id="readAuto" type="checkbox"></label>
+  </div>
+  <div class="readPreview">
+    <div class="readCaption"><strong>Anteprima</strong><span id="readStatus" role="status"></span></div>
+    <div id="readSample"></div>
+  </div>
+  <div class="readGrid">
+    <div class="group">
+      <label>Carattere<select id="readFont"></select></label>
+      <label>Dimensione<select id="readSize"></select></label>
+      <label>Interlinea<select id="readHeight"></select></label>
+      <label>Sfondo<select id="readPaper"></select></label>
+    </div>
+    <div class="group">
+      <label>Spazio tra lettere<select id="readLetters"></select></label>
+      <label>Spazio tra parole<select id="readWords"></select></label>
+      <label>Lunghezza righe<select id="readWidth"></select></label>
+      <div class="readExplain">Il testo resta nella lingua originale. Cambia solo il modo in cui viene mostrato.</div>
+    </div>
+  </div>
+  <div class="readFooter"><button id="readApply" class="primary" hidden>Applica e torna alla scheda</button></div>
+</section>
+<div id="settings">
+<h3>Generali</h3>
+<label>Sessioni da altri browser<button class="outline" id="importSettings">Importa schede</button></label>
+<label>Lingua di traduzione<select id="targetLang"></select></label>
+<label><span>Lettura DSA<small id="readSummary">Personalizza carattere, spaziatura e sfondo.</small></span><button type="button" class="outline" id="readSettings">Personalizza</button></label>
+<label>Motore di ricerca<select id="engine"><option>DuckDuckGo</option><option>Google</option><option>Bing</option></select></label>
+<label>Tema<select id="theme"><option value="system">Sistema</option><option value="light">Chiaro</option><option value="dark">Scuro</option></select></label>
+<label>Mostra il pulsante Home<input type="checkbox" id="homeFlag"></label>
+<label><span>Risparmio memoria<small>Dopo 10 secondi mette in pausa le schede inattive. Le schede fissate e i video in riproduzione restano attivi.</small></span><input type="checkbox" id="memoryFlag" checked></label>
+<label><span>Modalità leggera<small id="compactHelp" aria-live="polite">Sperimentale. Riduce la memoria usata da JavaScript e grafica. Può aumentare l’uso della CPU.</small></span><input type="checkbox" id="compactFlag" aria-describedby="compactHelp" checked></label>
+<label><span>Ripristina le schede all’avvio<small>Salva sul dispositivo gli indirizzi e i titoli delle schede aperte.</small></span><input type="checkbox" id="restoreFlag"></label>
+<h3>Nuova scheda</h3>
+<label>Sfondo<select id="wall"><option value="plain">Tinta unita</option><option value="lake">Lago alpino</option><option value="sun">Tramonto</option></select></label>
+<label>Mostra i collegamenti<input type="checkbox" id="shortcutsFlag"></label>
+<label>Collegamenti rapidi<button class="outline" id="resetLinks">Ripristina predefiniti</button></label>
+<h3>Aspetto</h3>
+<label>Schede verticali<input type="checkbox" id="verticalFlag"></label>
+<label>Barra dei preferiti<input type="checkbox" id="barFlag"></label>
+<label>Nero pieno nel tema scuro<input type="checkbox" id="oledFlag"></label>
+<label>Colore d’accento<span><input type="color" id="accent"> <button type="button" class="outline" id="accentReset">Predefinito</button></span></label>
+<label>Tingi la barra con il colore del sito<input type="checkbox" id="siteColorFlag"></label>
+<label>Anteprima delle schede al passaggio<input type="checkbox" id="previewFlag"></label>
+<label>Sfondo personale della nuova scheda<span><input type="file" id="wallPick" accept="image/*"> <button type="button" class="outline" id="wallClear" hidden>Togli</button></span></label>
+<h3>Preferiti e password</h3>
+<label>Preferiti da altri browser<button type="button" class="outline" id="importSettingsBookmarks">Importa</button></label>
+<label><span>Salva e compila le password<small>Usa il gestore integrato di WebView2, che chiede prima di salvare. Per importare da un CSV usa Bitwarden, nella pagina Estensioni.</small></span><input type="checkbox" id="autofillFlag"></label>
+<h3>Sincronizzazione</h3>
+<div class="syncFields">
+<label><span>Indirizzo del tuo server<small>La prima volta aggiungi in fondo # e la chiave di registrazione.</small></span><input type="url" id="syncUrl" placeholder="https://esempio.it/sync/index.php#chiave" spellcheck="false"></label>
+<label><span>Frase segreta<small>Uguale su tutti i PC, almeno 10 caratteri. Non viene salvata né inviata: se la perdi i dati sul server restano illeggibili.</small></span><input type="password" id="syncPhrase" autocomplete="off"></label>
+<label><span id="syncState" role="status">Non configurata.</span><span><button type="button" class="outline" id="syncSave">Attiva</button> <button type="button" class="outline" id="syncRun" hidden>Sincronizza ora</button> <button type="button" class="outline" id="syncOff" hidden>Disattiva</button></span></label>
+</div>
+<h3>Privacy</h3>
+<label><span>Liste estese EasyList ed EasyPrivacy<small>Scaricate da easylist.to e aggiornate ogni settimana.</small></span><input type="checkbox" id="listsFlag" checked></label>
+<label><span>Blocca pubblicità e tracciatori<small>Ferma le richieste ai domini pubblicitari più diffusi. Dal menu puoi escludere un sito.</small></span><input type="checkbox" id="shieldFlag" checked></label>
+<label>Permessi dei siti<button type="button" class="outline" id="permissionSettings">Gestisci</button></label>
+<label>Download<button type="button" class="outline" id="downloadSettings">Apri elenco</button></label>
+<label>Aggiornamenti di Aegis<button type="button" class="outline" id="updateCheck">Controlla ora</button></label>
+<label>Suggerisci preferiti, schede e cronologia locale<input type="checkbox" id="suggestFlag"></label>
+<label><span>Salva la cronologia su questo PC<small>Conserva le ultime 500 pagine. Disattiva per cancellare la copia salvata e interrompere la raccolta.</small></span><input type="checkbox" id="historyFlag"></label>
+<p>Questa opzione non cancella i cookie o i dati dei siti.</p>
+</div>
+</div>
+</section>
+<div id="popup" hidden><div id="sheet"></div></div>
+<datalist id="suggestions"></datalist>
+<dialog id="mvDialog" aria-labelledby="mvTitle">
+  <h2 id="mvTitle"></h2>
+  <div id="mvContent"></div>
+  <footer><button class="outline" id="mvCancel" type="button">Annulla</button><button class="primary" type="button" id="mvAccept"></button></footer>
+</dialog>
+<dialog id="updateDialog" aria-labelledby="updateTitle">
+<h2 id="updateTitle">Aggiornamento disponibile</h2>
+<p id="updateText"></p>
+<footer><button type="button" class="outline" id="updateLater">Più tardi</button><button type="button" class="primary" id="updateOpen">Scarica</button></footer>
+</dialog>
+<dialog id="groupDialog" aria-labelledby="groupTitle">
+<form id="groupForm" autocomplete="off">
+<h2 id="groupTitle">Gruppo di schede</h2>
+<label>Nome<input id="groupName" maxlength="24" list="groupNames" placeholder="Vuoto per toglierla"></label>
+<datalist id="groupNames"></datalist>
+<label>Colore<input type="color" id="groupColor"></label>
+<footer><button type="button" class="outline" id="groupCancel">Annulla</button><button class="primary">Salva</button></footer>
+</form>
+</dialog>
+<dialog id="editor" aria-labelledby="editTitle">
+<form id="editForm" autocomplete="off">
+<h2 id="editTitle"></h2>
+<label>Nome<input id="editName" maxlength="60" required></label>
+<label>Indirizzo<input id="editUrl" required placeholder="https://example.org" spellcheck="false"></label>
+<label id="folderField">Cartella<input id="editFolder" maxlength="60" list="datalistFolders"></label>
+<datalist id="datalistFolders"></datalist>
+<footer><button id="removeLink" type="button">Rimuovi</button><button type="button" id="cancel" class="outline">Annulla</button><button class="primary">Salva</button></footer>
+</form>
+</dialog>
+<script>
+__ICONS__
+__PANEL__
+__SCENE__
+__LIBRARY__
+__TABS__
+__MENU__
+__SESSION__
+__TRANSFER__
+__ENGINE__
+__TOOLS__
+__ACTIONS__
+__ADDONS__
+__EXTRAS__
+__STUDIO__
+__READER_STYLE__
+__READER__
+__APP__
+</script>
+</body></html>

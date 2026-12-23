@@ -1,0 +1,11 @@
+html[data-aegis-printlinks] {
+  --aegis-printlinks: 1;
+}
+@media print {
+  html[data-aegis-printlinks] a[href^='https://']::after {
+    content: ' (' attr(href) ')' !important;
+    overflow-wrap: anywhere;
+    font-size: 90%;
+    font-weight: normal;
+  }
+}

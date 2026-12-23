@@ -1,0 +1,8 @@
+html[data-aegis-wrap] {
+  --aegis-wrap: 1;
+}
+html[data-aegis-wrap] :is(pre, pre code) {
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+  max-width: 100% !important;
+}

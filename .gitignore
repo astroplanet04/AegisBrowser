@@ -1,0 +1,6 @@
+/target/
+/installer/*.exe
+/AegisBrowser-Setup.exe
+node_modules/
+/Verifiche.html
+/Verifiche-memoria-*.md

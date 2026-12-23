@@ -1,0 +1,7 @@
+html[data-aegis-column] {
+  --aegis-column: 1;
+}
+html[data-aegis-column] :is(article, main) :is(p, blockquote, ol, ul) {
+  max-inline-size: 68ch !important;
+  margin-inline: auto !important;
+}

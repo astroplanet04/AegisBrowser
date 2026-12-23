@@ -1,0 +1,24 @@
+AegisBrowser - Licenza proprietaria
+Copyright (c) 2026 astroplanet04. Tutti i diritti riservati.
+
+1. È consentito scaricare il programma di installazione pubblicato nelle release
+   ufficiali di questo repository e usare AegisBrowser gratuitamente.
+2. Il codice sorgente è visibile solo per consultazione. Senza il permesso
+   scritto dell'autore è vietato copiarlo, clonarlo per riusarlo, modificarlo,
+   compilarlo per distribuirlo, ripubblicarlo, venderlo o includerlo in altri
+   progetti, in tutto o in parte.
+3. È vietato ridistribuire il programma o il suo installatore.
+4. Il nome e il logo AegisBrowser non possono essere usati per altri prodotti.
+5. Restano salvi i diritti che i Termini di servizio di GitHub concedono agli
+   utenti sui repository pubblici.
+6. I componenti di terze parti (tra cui vendor/wry e il contenuto di
+   crates/aegis-desktop/lang) restano soggetti alle rispettive licenze.
+7. Il software è fornito "così com'è", senza garanzie di alcun tipo. L'autore
+   non risponde di danni derivanti dal suo uso.
+
+---
+
+English summary: proprietary software, all rights reserved. You may download
+official releases and use them for free. Copying, modifying or redistributing
+the source code or binaries is not permitted without written permission.
+Third-party components keep their own licenses.

@@ -1,0 +1,340 @@
+/* Aspetto: margini, schede verticali, pannelli, temi. */
+:root {
+  --in-left: 0px;
+  --in-top: 0px;
+  --in-right: 0px;
+}
+body.dark.oled {
+  --surface: #000;
+  --background: #000;
+  --frame: #000;
+  --input: #0d0d0f;
+  --line: #222226;
+}
+#bookmarkBar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+  padding: 0 10px 0 calc(10px + var(--in-left));
+  overflow: hidden;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+#bookmarkBar button {
+  flex: none;
+  min-height: 26px;
+  height: 26px;
+  max-width: 180px;
+  gap: 6px;
+  font-size: 12px;
+}
+#bookmarkBar span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#bookmarkBar svg,
+#bookmarkBar .letter {
+  width: 14px;
+  height: 14px;
+}
+#bookmarkBar small {
+  color: var(--sub);
+}
+#start,
+#library {
+  margin: 0 var(--in-right) 0 var(--in-left);
+  height: calc(100vh - 88px - var(--in-top));
+}
+/* Il colore del sito tinge appena la barra, il testo resta leggibile. */
+body.tinted header {
+  background: color-mix(in srgb, var(--site) 30%, var(--frame));
+}
+body.tinted nav {
+  background: color-mix(in srgb, var(--site) 14%, var(--surface));
+}
+#shield {
+  position: relative;
+}
+#shield b {
+  position: absolute;
+  right: 0;
+  bottom: 1px;
+  min-width: 14px;
+  padding: 0 3px;
+  border-radius: 7px;
+  font: 600 9px/13px 'Segoe UI';
+  background: var(--accent);
+  color: var(--surface);
+}
+#speak.marked svg {
+  color: var(--accent);
+}
+
+/* Schede verticali */
+#railToggle {
+  display: none;
+}
+body.vertical #tabs {
+  position: fixed;
+  top: 88px;
+  left: 0;
+  bottom: 40px;
+  width: var(--in-left);
+  height: auto;
+  flex-direction: column;
+  align-items: stretch;
+  overflow: hidden auto;
+  padding: 6px;
+  background: var(--frame);
+  border-right: 1px solid var(--line);
+  z-index: 2;
+}
+body.vertical .tab,
+body.vertical .tab.pinned {
+  width: 100%;
+  min-width: 0;
+  flex: none;
+  border-radius: 7px;
+}
+body.vertical .tab:after {
+  display: none;
+}
+body.vertical .tab.pinned span {
+  display: block;
+}
+body.vertical.narrow .tab span,
+body.vertical.narrow .tab b,
+body.vertical.narrow .groupLabel {
+  display: none;
+}
+body.vertical.narrow .tab {
+  padding: 0;
+  justify-content: center;
+}
+body.vertical #railToggle {
+  display: flex;
+  position: fixed;
+  left: 4px;
+  bottom: 4px;
+  z-index: 3;
+}
+body.vertical #tabSearch {
+  margin-right: 0;
+}
+
+/* Gruppi e schermo diviso */
+.tab.grouped {
+  box-shadow: inset 0 -2px 0 var(--group);
+}
+body.vertical .tab.grouped {
+  box-shadow: inset 3px 0 0 var(--group);
+}
+.tab.inSplit {
+  outline: 1px dashed var(--accent);
+  outline-offset: -3px;
+}
+.groupLabel {
+  flex: none;
+  align-self: center;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: 11px;
+  font-size: 11px;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--group) 25%, transparent);
+}
+
+/* Pannello laterale */
+#side {
+  position: fixed;
+  top: calc(88px + var(--in-top));
+  right: 0;
+  bottom: 0;
+  width: var(--in-right);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  z-index: 2;
+}
+.sideHead {
+  display: flex;
+  height: 40px;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+  border-bottom: 1px solid var(--line);
+}
+#sideApps {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  gap: 2px;
+}
+#sideApps button {
+  flex: none;
+  font-size: 11.5px;
+  padding: 0 7px;
+}
+#sideApps button[aria-pressed='true'] {
+  background: var(--tint);
+}
+#notes {
+  flex: 1;
+  resize: none;
+  border: 0;
+  outline: 0;
+  padding: 12px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  user-select: text;
+}
+
+/* Anteprima delle schede */
+#hoverCard {
+  position: fixed;
+  z-index: 20;
+  width: 270px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  pointer-events: none;
+}
+.previewCard {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+}
+.previewCard img {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 6px;
+  margin-bottom: 4px;
+}
+.previewCard strong,
+.previewCard small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#sheet[data-panel='preview'] {
+  padding: 0;
+}
+
+/* Nuova scheda */
+#clock {
+  font: 300 56px/1.1 'Segoe UI Variable Display', 'Segoe UI', sans-serif;
+  letter-spacing: -2px;
+}
+#today {
+  color: var(--sub);
+  margin-bottom: 14px;
+}
+#today::first-letter {
+  text-transform: uppercase;
+}
+#blockedTotal {
+  margin-top: 18px;
+  font-size: 12px;
+  color: var(--sub);
+}
+#start.custom {
+  background: center / cover no-repeat;
+}
+#start.custom #landscape {
+  display: none;
+}
+#start.custom #center {
+  padding: 18px 24px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  backdrop-filter: blur(14px);
+}
+
+#privacy .big {
+  font-size: 40px;
+  font-weight: 600;
+  color: var(--accent);
+}
+#privacyTop .row {
+  padding: 8px 12px;
+  justify-content: space-between;
+}
+#importList .row button {
+  justify-content: flex-start;
+  width: 100%;
+}
+#updateDialog,
+#groupDialog {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+}
+#groupDialog label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 10px 0;
+}
+#groupColor {
+  width: 64px;
+  height: 32px;
+  padding: 2px 4px;
+}
+.syncFields input {
+  flex: none;
+  width: min(280px, 45%);
+  background: var(--input);
+  border-radius: 7px;
+  padding: 6px 9px;
+}
+#wallPick {
+  flex: none;
+  width: 210px;
+  font-size: 12px;
+}
+
+/* Movimento breve, spento se Windows chiede meno animazioni. */
+@media (prefers-reduced-motion: no-preference) {
+  .tab,
+  button,
+  nav,
+  header {
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  /* I menu solo in dissolvenza: la posizione deve essere subito quella finale. */
+  #sheet {
+    animation: fade 0.12s ease-out;
+  }
+  #hoverCard,
+  #side {
+    animation: appear 0.14s ease-out;
+  }
+  .shortcut .tile {
+    transition: transform 0.15s ease;
+  }
+  .shortcut:hover .tile {
+    transform: translateY(-2px) scale(1.06);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

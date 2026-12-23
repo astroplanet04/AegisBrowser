@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<style>__STYLE__</style>
+</head><body class="floating">
+<div id="sheet"></div>
+<script>
+__ICONS__
+__PANEL__
+const model = __DATA__, check = __CHECK__
+document.body.classList.toggle('dark', model.dark)
+let sent = false
+function emit(index) {
+  if (sent) return
+  if(!model.keep?.includes(index))sent=true
+  const memo=root.querySelector('#memo')
+  window.ipc.postMessage(memo&&index===0?JSON.stringify([index,memo.value]):String(index))
+}
+const root = document.querySelector('#sheet')
+renderPanel(root, model, emit)
+if(check && model.type==='addons'){
+  const row=root.querySelector('.addonRow')
+  if(!row||root.scrollHeight>root.clientHeight+1)window.ipc.postMessage(JSON.stringify({addOn:'layout'}))
+  else {
+    const sync=root.syncAddons
+    root.syncAddons=state=>{
+      sync(state)
+      if(row.lastChild.getAttribute('aria-pressed')==='true')emit(-1)
+      else window.ipc.postMessage(JSON.stringify({addOn:'pin'}))
+    }
+    row.lastChild.click()
+  }
+}else if(check && model.type==='page'){
+  const item=root.querySelector('[title="Traduci pagina in italiano"]')
+  if(item && !item.disabled && root.scrollHeight<=root.clientHeight+1)item.click()
+  else window.ipc.postMessage(JSON.stringify({page:'menu'}))
+}else if (check) {
+  const rows = [...root.querySelectorAll('button')]
+  const rect = root.getBoundingClientRect()
+  const historyButton = rows.find(b => b.title === 'Cronologia')
+  const expected = model.items.reduce((n, item) =>
+    n + (item.type === 'line' ? 0 : item.type === 'zoom' ? 3 : 1), 0)
+  // WebView2 can expose a fractional CSS viewport at non-integer Windows
+  // display scales. Compare whole CSS pixels, then check actual content fit.
+  const fits = Math.abs(Math.round(rect.width) - model.width) <= 1 &&
+    Math.abs(Math.round(rect.height) - model.height) <= 1 &&
+    root.scrollWidth <= root.clientWidth + 1 &&
+    root.scrollHeight <= root.clientHeight + 1
+  if (historyButton && rows.length === expected && fits) historyButton.click()
+  else window.ipc.postMessage(JSON.stringify({
+    historyButton: !!historyButton,
+    count: rows.length, expected,
+    requested: [model.width, model.height],
+    actual: [rect.width, rect.height], scale: devicePixelRatio,
+    viewport: [root.clientWidth, root.clientHeight],
+    content: [root.scrollWidth, root.scrollHeight],
+  }))
+} else {
+  window.addEventListener('blur', () => emit(-1))
+}
+</script>
+</body></html>
+

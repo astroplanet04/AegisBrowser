@@ -1,0 +1,8 @@
+html[data-aegis-links] {
+  --aegis-links: 1;
+}
+html[data-aegis-links] a[href] {
+  text-decoration-line: underline !important;
+  text-decoration-thickness: max(1px, 0.075em) !important;
+  text-underline-offset: 0.17em !important;
+}

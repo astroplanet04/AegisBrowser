@@ -1,0 +1,7 @@
+html[data-aegis-warm] {
+  --aegis-warm: 1;
+}
+html[data-aegis-warm] {
+  --aegis-tone: sepia(0.38);
+  filter: var(--aegis-tone) var(--aegis-contrast-filter,) !important;
+}

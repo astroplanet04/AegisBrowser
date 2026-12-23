@@ -1,0 +1,6 @@
+html[data-aegis-font] {
+  --aegis-font: 1;
+}
+html[data-aegis-font] :is(p, blockquote, h1, h2, h3, h4, article li, main li) {
+  font-family: Verdana, Arial, sans-serif !important;
+}

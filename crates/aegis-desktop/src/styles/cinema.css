@@ -1,0 +1,13 @@
+html[data-aegis-cinema] {
+  --aegis-cinema: 1;
+}
+html[data-aegis-cinema]
+  :is(
+    ytd-watch-flexy #related,
+    ytd-watch-flexy #comments,
+    ytd-reel-shelf-renderer,
+    ytd-rich-shelf-renderer[is-shorts],
+    ytd-mini-guide-entry-renderer:has(a[href='/shorts/'])
+  ) {
+  display: none !important;
+}

@@ -1,0 +1,12 @@
+html[data-aegis-night] {
+  --aegis-night: 1;
+}
+html[data-aegis-night][data-aegis-night] {
+  background: white !important;
+  filter: invert(0.91) hue-rotate(180deg) var(--aegis-tone,)
+    var(--aegis-contrast-filter,) !important;
+}
+html[data-aegis-night]
+  :is(img, video, picture > source, canvas, iframe, object, embed) {
+  filter: invert(1) hue-rotate(180deg) !important;
+}

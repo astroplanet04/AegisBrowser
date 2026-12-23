@@ -1,0 +1,11 @@
+html[data-aegis-images] {
+  --aegis-images: 1;
+}
+html[data-aegis-images]
+  :is(img, picture, svg[role='img'], input[type='image']) {
+  visibility: hidden !important;
+}
+html[data-aegis-images] body,
+html[data-aegis-images] body * {
+  background-image: none !important;
+}

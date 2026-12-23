@@ -1,0 +1,28 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+exclude = ["vendor/wry"]
+
+[patch.crates-io]
+# WebView2 named profiles, see vendor/wry/AEGIS.md
+wry = { path = "vendor/wry" }
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "LicenseRef-Proprietary"
+rust-version = "1.85"
+
+[workspace.dependencies]
+serde = { version = "1.0.228", features = ["derive"] }
+bincode = "1.3.3"
+thiserror = "2.0.17"
+ipc-channel = "0.19.0"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+
+[profile.dev]
+debug=0

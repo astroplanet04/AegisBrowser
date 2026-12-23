@@ -1,0 +1,8 @@
+html[data-aegis-reading] {
+  --aegis-reading: 1;
+}
+html[data-aegis-reading] :is(p, blockquote, article li, main li) {
+  line-height: 1.8 !important;
+  word-spacing: 0.08em !important;
+  letter-spacing: 0.015em !important;
+}

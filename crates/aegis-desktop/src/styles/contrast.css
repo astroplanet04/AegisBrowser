@@ -1,0 +1,9 @@
+html[data-aegis-contrast] {
+  --aegis-contrast: 1;
+}
+html[data-aegis-contrast] {
+  --aegis-contrast-filter: contrast(1.25);
+}
+html[data-aegis-contrast]:not([data-aegis-night]):not([data-aegis-warm]) {
+  filter: var(--aegis-contrast-filter) !important;
+}

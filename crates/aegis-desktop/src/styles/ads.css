@@ -1,0 +1,18 @@
+html[data-aegis-ads] {
+  --aegis-ads: 1;
+}
+html[data-aegis-ads]
+  :is(
+    ins.adsbygoogle,
+    [id^='div-gpt-ad-'],
+    [id^='google_ads_iframe_'],
+    .ad-slot,
+    .ad-container,
+    .advertisement,
+    [data-ad-slot],
+    [aria-label='Advertisement'],
+    [aria-label='Pubblicità'],
+    iframe[src*='doubleclick.net/']
+  ) {
+  display: none !important;
+}

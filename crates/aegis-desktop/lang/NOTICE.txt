@@ -1,0 +1,71 @@
+AegisBrowser 0.14.2
+Wry 0.53.5 con supporto locale dei profili WebView2. Licenza in Wry-MIT.txt.
+Componenti per la traduzione locale inglese → italiano
+
+Bergamot Translator 0.4.9
+Copyright BrowserMT contributors. Mozilla Public License 2.0.
+Sorgenti e istruzioni di compilazione
+https://github.com/browsermt/bergamot-translator/tree/8cc5d0495479c9ec56eafafd6bcd7fb5b929ca98
+Archivio originale dei file worker JavaScript e WebAssembly
+https://registry.npmjs.org/@browsermt/bergamot-translator/-/bergamot-translator-0.4.9.tgz
+Aegis conserva i file originali e sostituisce a runtime i due riferimenti del worker a JavaScript e WebAssembly con URL blob delle risorse incluse.
+
+Mozilla Firefox Translations, English to Italian v2.1
+Mozilla Public License 2.0. Modello, vocabolario e lessico.
+https://github.com/mozilla/firefox-translations-models
+https://firefox.settings.services.mozilla.com/v1/buckets/main/collections/translations-models/records
+Il file source.json contiene i nomi originali, le dimensioni, le impronte SHA-256 e i percorsi dei tre file senza modifiche. Per scaricare ciascun originale, aggiungere attachment.location alla base https://firefox-settings-attachments.cdn.mozilla.net/
+
+Il testo integrale della licenza è incluso in MPL-2.0.txt.
+
+/* 
+ * QR Code generator library (Rust)
+ * 
+ * Copyright (c) Project Nayuki. (MIT License)
+ * https://www.nayuki.io/page/qr-code-generator-library
+ * 
+ * Permission is hereby granted, free of charge, to any person obtaining a copy of
+ * this software and associated documentation files (the "Software"), to deal in
+ * the Software without restriction, including without limitation the rights to
+ * use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+ * the Software, and to permit persons to whom the Software is furnished to do so,
+ * subject to the following conditions:
+ * - The above copyright notice and this permission notice shall be included in
+ *   all copies or substantial portions of the Software.
+ * - The Software is provided "as is", without warranty of any kind, express or
+ *   implied, including but not limited to the warranties of merchantability,
+ *   fitness for a particular purpose and noninfringement. In no event shall the
+ *   authors or copyright holders be liable for any claim, damages or other
+ *   liability, whether in an action of contract, tort or otherwise, arising from,
+ *   out of or in connection with the Software or the use or other dealings in the
+ *   Software.
+ */
+
+LZ4_Flex 0.14.2
+The MIT License (MIT)
+
+Copyright (c) 2020 Pascal Seitz
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+OpenDyslexic Regular · SIL Open Font License 1.1
+Copyright (c) 2019-07-29, Abbie Gonzalez, Reserved Font Name OpenDyslexic.
+File originale non modificato, incorporato localmente senza installazione nel sistema.
+https://github.com/antijingoist/opendyslexic/tree/1824da5c0e41dc3e13ffc7f3a636dcaf695d61b7
+compiled/OpenDyslexic-Regular.woff2 · SHA-256 0441BC21071E42DB57C217F93FBC48D3B55A2987C02814C94DC93621C42E8695
+Licenza completa in OFL.txt.

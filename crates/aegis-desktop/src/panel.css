@@ -1,0 +1,249 @@
+#popup {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+}
+#sheet {
+  position: absolute;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  width: 298px;
+  padding: 6px;
+  scrollbar-width: thin;
+}
+#sheet button {
+  font-size: 13px;
+  font-weight: 400;
+  border-radius: 5px;
+  min-height: 31px;
+  padding: 0 12px;
+  gap: 12px;
+}
+#sheet > button,
+#findRows button {
+  justify-content: flex-start;
+  width: 100%;
+  text-align: left;
+}
+#sheet button span {
+  flex: 1;
+}
+#sheet svg {
+  color: var(--sub);
+  width: 17px;
+  height: 17px;
+}
+#sheet kbd {
+  font:
+    12px 'Segoe UI',
+    sans-serif;
+  color: var(--sub);
+}
+#sheet hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 5px 6px;
+}
+#sheet .zoomRow {
+  display: flex;
+  align-items: center;
+  padding: 0 6px 0 12px;
+  height: 36px;
+  font-size: 13px;
+  gap: 3px;
+}
+#sheet .zoomRow > span {
+  margin: 0 auto 0 9px;
+}
+#sheet .zoomRow button {
+  height: 28px;
+  min-height: 28px;
+  padding: 0 7px;
+  background: transparent;
+  border-radius: 6px;
+  min-width: 28px;
+}
+#sheet .zoomRow button:hover:not(:disabled) {
+  background: var(--tint);
+}
+#sheet .zoomRow button:nth-of-type(2) {
+  min-width: 54px;
+}
+#sheet .filter {
+  margin: 6px 5px 10px;
+}
+#findRows button {
+  height: 50px;
+}
+#findRows .selected {
+  background: var(--tint);
+}
+#sheet .mark {
+  stroke: none;
+}
+body.floating {
+  background: var(--surface);
+}
+.floating #sheet {
+  border-radius: 0;
+  inset: 0;
+  width: 100%;
+  box-shadow: none;
+}
+#sheet h3 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  height: 40px;
+  font-size: 16px;
+  letter-spacing: -0.2px;
+  font-weight: 600;
+}
+.addonRow {
+  display: flex;
+  align-items: center;
+  height: 49px;
+  gap: 2px;
+  padding-right: 6px;
+}
+#sheet .addonRow button:first-child {
+  height: 100%;
+  flex: 1;
+  justify-content: flex-start;
+  gap: 14px;
+}
+#sheet .addonRow button:first-child svg {
+  width: 19px;
+  height: 19px;
+}
+#sheet .addonRow button:last-child {
+  padding: 0;
+  width: 32px;
+}
+#sheet .addonRow button[aria-pressed='true'] svg,
+#sheet .addonRow button[aria-pressed='true'] small {
+  color: var(--accent);
+}
+#sheet .addonRow button:last-child[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+#sheet .addonRow small {
+  font-size: 11.5px;
+}
+.translateHint {
+  margin: 0 12px 9px;
+  line-height: 1.45;
+  font-size: 13px;
+  color: var(--sub);
+}
+#sheet[data-panel='languages'] button:first-of-type:not(:disabled) {
+  color: var(--accent);
+  font-weight: 500;
+}
+#sheet[data-panel='languages'] button:first-of-type:not(:disabled) svg {
+  color: inherit;
+}
+#sheet[data-panel='page'] button {
+  min-height: 31px;
+}
+#sheet[data-panel='main'] > button {
+  min-height: 28px;
+  height: 28px;
+}
+
+#sheet[data-panel='addons'] {
+  display: flex;
+  flex-direction: column;
+  height: min(441px, calc(100vh - 92px));
+  overflow: hidden;
+}
+body.floating #sheet[data-panel='addons'] {
+  height: 100%;
+}
+#sheet[data-panel='addons'] > *:not(.addonList) {
+  flex: none;
+}
+#sheet[data-panel='addons'] .filter {
+  height: 34px;
+  margin: 3px 8px 8px;
+  font-size: 13px;
+}
+#sheet .addonList {
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+#sheet[data-panel='utility'] canvas {
+  display: block;
+  margin: 4px auto;
+  max-width: 100%;
+  image-rendering: pixelated;
+}
+#sheet[data-panel='utility'] textarea {
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% - 20px);
+  margin: 8px 10px 12px;
+  resize: none;
+  background: var(--input);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 10px;
+  font: 13px/1.5 'Segoe UI';
+  height: 84px;
+  user-select: text;
+}
+#sheet[data-panel='utility'] textarea#memo {
+  height: 151px;
+}
+#sheet[data-panel='utility'] .primary {
+  justify-content: center;
+}
+#sheet[data-panel='utility'] .translateHint {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+#sheet[data-panel='utility'] button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.packageIcon {
+  width: 19px;
+  height: 19px;
+  object-fit: contain;
+  flex: none;
+}
+#sheet .localRow button:first-child {
+  min-width: 0;
+}
+#sheet .localRow button:first-child span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#sheet .localRow button:not(:first-child) {
+  width: 30px;
+  padding: 0;
+  flex: none;
+}
+#sheet .localRow [aria-pressed='true'] svg {
+  fill: currentColor;
+}
+#sheet .localRow:not(:has(+ .localRow)) {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+  padding-bottom: 4px;
+  height: 53px;
+}
