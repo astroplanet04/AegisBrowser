@@ -5,6 +5,7 @@
 //! oppure CC BY-SA 3.0. Non sono incluse nel programma: si scaricano nel profilo.
 use std::{
     collections::{HashMap, HashSet},
+    hash::{DefaultHasher, Hash, Hasher},
     io::{Read, Write},
     path::Path,
     sync::{Arc, Mutex, RwLock},
@@ -76,13 +77,41 @@ impl Settings {
 /// Regole ricavate dalle liste estese.
 #[derive(Default)]
 struct Rules {
-    block: HashSet<String>,
-    allow: HashSet<String>,
+    block: Compact,
+    allow: Compact,
+}
+
+/// Solo le impronte a 64 bit, ordinate: 8 byte per regola invece di una stringa
+/// in tabella. Con centomila regole una collisione è praticamente impossibile.
+#[derive(Default)]
+struct Compact(Box<[u64]>);
+
+impl Compact {
+    fn new(names: HashSet<String>) -> Self {
+        let mut all: Vec<u64> = names.iter().map(|name| Self::print(name)).collect();
+        all.sort_unstable();
+        Self(all.into_boxed_slice())
+    }
+
+    fn print(name: &str) -> u64 {
+        let mut hasher = DefaultHasher::new();
+        name.hash(&mut hasher);
+        hasher.finish()
+    }
+
+    fn contains(&self, name: &str) -> bool {
+        self.0.binary_search(&Self::print(name)).is_ok()
+    }
+
+    #[cfg(test)]
+    fn len(&self) -> usize {
+        self.0.len()
+    }
 }
 
 impl Rules {
     fn matches(&self, name: &str) -> bool {
-        listed(&self.block, name) && !listed(&self.allow, name)
+        suffix(name, |n| self.block.contains(n)) && !suffix(name, |n| self.allow.contains(n))
     }
 
     /// Legge le liste salvate nel profilo; quelle mancanti non contano.
@@ -97,7 +126,8 @@ impl Rules {
     /// Solo `||dominio^` e `@@||dominio^`, al più con `$third-party`. Tutto il resto
     /// si ignora: interpretarlo a metà bloccherebbe più di quanto chiede la lista.
     fn parse<'a>(lines: impl Iterator<Item = &'a str>) -> Self {
-        let mut rules = Self::default();
+        let mut block = HashSet::new();
+        let mut allow = HashSet::new();
         let mut cancelled = Vec::new();
         for line in lines {
             let line = line.trim();
@@ -133,17 +163,20 @@ impl Rules {
             }
             let domain = domain.to_ascii_lowercase();
             match (exception, badfilter) {
-                (false, false) => drop(rules.block.insert(domain)),
-                (true, false) => drop(rules.allow.insert(domain)),
+                (false, false) => drop(block.insert(domain)),
+                (true, false) => drop(allow.insert(domain)),
                 // `$badfilter` annulla la regola di blocco corrispondente.
                 (false, true) => cancelled.push(domain),
                 (true, true) => {}
             }
         }
         for domain in cancelled {
-            rules.block.remove(&domain);
+            block.remove(&domain);
         }
-        rules
+        Self {
+            block: Compact::new(block),
+            allow: Compact::new(allow),
+        }
     }
 }
 
@@ -165,9 +198,9 @@ fn parse(list: &str) -> impl Iterator<Item = String> + '_ {
 }
 
 /// Vero se l'insieme contiene il nome o un suo dominio superiore.
-fn listed(set: &HashSet<String>, mut name: &str) -> bool {
+fn suffix(mut name: &str, found: impl Fn(&str) -> bool) -> bool {
     loop {
-        if set.contains(name) {
+        if found(name) {
             return true;
         }
         match name.split_once('.') {
@@ -333,7 +366,7 @@ impl Blocker {
         if site(&target) == site(&origin) {
             return false;
         }
-        let builtin = listed(&self.domains, &target);
+        let builtin = suffix(&target, |n| self.domains.contains(n));
         let Ok(mut settings) = self.settings.lock() else {
             return false;
         };
@@ -389,9 +422,7 @@ mod tests {
             ||otto.*^\n/nove.test/\n||dieci.test^\n||dieci.test^$badfilter\n\
             @@||due.test^$script\n";
         let rules = Rules::parse(list.lines());
-        let mut block: Vec<_> = rules.block.iter().map(String::as_str).collect();
-        block.sort_unstable();
-        assert_eq!(block, ["due.test", "uno.test"]);
+        assert_eq!(rules.block.len(), 2);
         assert_eq!(rules.allow.len(), 1);
         assert!(rules.matches("a.uno.test"));
         assert!(!rules.matches("x.ok.uno.test"));

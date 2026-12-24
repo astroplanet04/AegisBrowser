@@ -67,13 +67,15 @@ function scheduleIdle(tab, delay = 10000) {
     }, delay),
   )
 }
-function idleResult(key, paused) {
+function idleResult(key, paused, keep = false) {
   const tab = pages.find((t) => t.id === key)
   if (!tab || tab === current() || !$('#memoryFlag').checked || tab.pin) {
     if (paused) post('wake', key)
     return
   }
   tab.paused = paused
+  tab.pausedAt = Date.now()
+  tab.keep = keep
   if (!paused) scheduleIdle(tab, 60000)
   else draw()
 }
@@ -86,23 +88,39 @@ function memoryPreference() {
   }
   draw()
 }
-function releaseTab(p) {
-  if (
-    !p.paused ||
-    p === current() ||
-    p.pin ||
-    p.loading ||
-    p.job ||
-    !web(p.url) ||
-    !pages.includes(p)
-  )
+// Dopo cinque minuti in pausa la vista viene chiusa e la RAM torna libera.
+const DISCARD_AFTER = 5 * 60 * 1000
+function discardIdle() {
+  if (!$('#memoryFlag').checked || downloads.some((d) => d.state === 'running'))
     return
+  for (const p of pages)
+    if (!p.keep && releasable(p) && Date.now() - p.pausedAt >= DISCARD_AFTER)
+      discard(p)
+}
+setInterval(discardIdle, 30000)
+function releasable(p) {
+  return !!(
+    p.paused &&
+    p !== current() &&
+    !studio.inSplit(p.id) &&
+    !p.pin &&
+    !p.loading &&
+    !p.job &&
+    web(p.url) &&
+    pages.includes(p)
+  )
+}
+function releaseTab(p) {
+  if (!releasable(p)) return
   if (
     !confirm(
       'Liberare la memoria di questa scheda? Quando la riapri, Aegis ricaricherà la pagina. Potresti perdere modifiche non salvate e la posizione di lettura.',
     )
   )
     return
+  discard(p)
+}
+function discard(p) {
   clearIdle(p)
   forgetTranslation(p)
   post('drop', p.id, String(p.id))

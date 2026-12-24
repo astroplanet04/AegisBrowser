@@ -27,9 +27,9 @@ pub fn status(standard: &Path, failed: bool) -> String {
 
 pub fn builder(ctx: &mut WebContext) -> WebViewBuilder<'_> {
     let args = if COMPACT.get() == Some(&true) {
-        // Less code retained by V8 and software tile rasterization. Keep
-        // GPU compositing, WebGL and video decoding available.
-        "--js-flags=--optimize-for-size --disable-gpu-rasterization"
+        // Il minimo di RAM: niente processo grafico pesante, un renderer per sito
+        // e meno codice conservato da V8. Video e WebGL passano alla CPU.
+        "--js-flags=--optimize-for-size --disable-gpu --process-per-site"
     } else {
         ""
     };

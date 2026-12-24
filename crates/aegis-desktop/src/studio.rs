@@ -17,14 +17,8 @@ impl App {
         }
     }
 
-    /// Apre (o mostra di nuovo) un sito nel pannello; con testo vuoto lo chiude.
+    /// Apre un sito nel pannello; con testo vuoto chiude la vista e ne libera la RAM.
     pub fn side(&mut self, value: &str) {
-        if value == "hide" {
-            if let Some((_, view)) = &self.side {
-                let _ = view.set_visible(false);
-            }
-            return;
-        }
         let Some(url) = external(value) else {
             self.side = None;
             return;

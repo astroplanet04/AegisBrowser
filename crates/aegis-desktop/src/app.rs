@@ -75,6 +75,8 @@ pub struct App {
     pub starting: Arc<AtomicBool>,
     pub mode: DisplayMode,
     pub sleeping: HashSet<u64>,
+    /// Schede con testo non inviato: in pausa sì, scaricate no.
+    unsaved: HashSet<u64>,
     pub saver: bool,
     shell_low: bool,
     pub current: u64,
@@ -155,6 +157,7 @@ impl App {
             starting,
             mode: DisplayMode::default(),
             sleeping: HashSet::new(),
+            unsaved: HashSet::new(),
             saver: true,
             shell_low: false,
             current: 0,
@@ -261,7 +264,7 @@ impl App {
                 }
             }
             Msg::Command(raw) => self.command(&raw, flow),
-            Msg::SuspendReady(source, ok) => self.suspend(source, ok),
+            Msg::SuspendReady(source, state) => self.suspend(source, state),
             Msg::Paused(source, paused) => {
                 if let Some(view) = self.views.get(&source) {
                     if paused && (!self.saver || source == self.current) {
@@ -270,7 +273,8 @@ impl App {
                         if paused {
                             self.sleeping.insert(source);
                         }
-                        self.script(&format!("idleResult({source},{paused})"));
+                        let keep = self.unsaved.contains(&source);
+                        self.script(&format!("idleResult({source},{paused},{keep})"));
                     }
                 }
             }
@@ -422,13 +426,18 @@ impl App {
         }
     }
 
-    fn suspend(&mut self, source: u64, ok: bool) {
+    fn suspend(&mut self, source: u64, state: u8) {
+        if state == 2 {
+            self.unsaved.insert(source);
+        } else {
+            self.unsaved.remove(&source);
+        }
         if self.saver
             && source != self.current
             && let Some(view) = self.views.get(&source)
         {
             let sender = self.proxy.clone();
-            if !ok
+            if state == 0
                 || runtime::suspend_idle(view, move |paused| {
                     let _ = sender.send_event(Msg::Paused(source, paused));
                 })

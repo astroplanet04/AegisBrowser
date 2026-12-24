@@ -44,7 +44,7 @@ pub(crate) enum Msg {
     Key(u64, runtime::Key),
     External(String),
     Command(String),
-    SuspendReady(u64, bool),
+    SuspendReady(u64, u8),
     Paused(u64, bool),
     Addons(Box<addons::Event>),
     Preview(u64, serde_json::Value),

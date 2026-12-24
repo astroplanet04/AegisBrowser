@@ -1,4 +1,4 @@
-# AegisBrowser 0.16.0
+# AegisBrowser 0.17.0
 
 `main.rs` avvia il programma, `app.rs` tiene stato ed eventi, `commands.rs` i comandi tipizzati della barra, `page.rs` le viste. `popup.rs`, `blocker.rs`, `update.rs` e `session_mode.rs` contengono le funzioni omonime. La diagnostica (`qa.rs`) è compilata solo con la feature `qa`. Ogni finestra aggiuntiva è un processo separato sullo stesso profilo WebView2.
 
@@ -49,7 +49,7 @@ All’avvio con estensioni attive, la barra e i menu usano il profilo WebView2 d
 
 Senza estensioni attive all’avvio, la barra usa WebProfile. Al cambio di modalità shell_profile.rs apre per il tempo necessario una vista di sola lettura dell'interfaccia precedente. Copia in memoria le sole chiavi aegis.* della sua origine locale. Scrive il marcatore shell-shared-v1 solo dopo la verifica della copia, prima di caricare l’interfaccia. La copia precedente rimane sul disco. Una modifica alle estensioni durante la sessione può richiedere un secondo gruppo di processi fino al riavvio.
 
-engine.rs applica opzioni identiche a tutte le viste del processo. Questa anteprima locale sperimenta --js-flags=--optimize-for-size e --disable-gpu-rasterization. Il file engine-standard disattiva entrambe al successivo avvio. Il supporto di queste opzioni può variare con WebView2.
+engine.rs applica opzioni identiche a tutte le viste del processo. Questa anteprima locale sperimenta --js-flags=--optimize-for-size, --disable-gpu e --process-per-site. Il file engine-standard le disattiva al successivo avvio. Le schede in pausa da cinque minuti vengono chiuse (`discardIdle` in tabs.js). Il supporto di queste opzioni può variare con WebView2.
 
 aegis-extension-host contiene le chiamate COM WebView2. I callback ritornano al ciclo eventi Tao tramite dati di proprietà dell’app. Il menu filtra lo snapshot in base agli ID registrati da Aegis per escludere componenti di sistema. package.rs legge il manifest, verifica percorsi e limiti e passa alla barra solo dati serializzati. La conferma si riferisce alla cartella selezionata tramite il selettore di sistema. Al momento di installare, il manifest viene riletto e i campi usati per il consenso devono corrispondere. Il codice dei pacchetti locali dipende dalla fiducia dell’utente nella cartella.
 

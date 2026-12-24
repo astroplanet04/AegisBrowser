@@ -112,7 +112,7 @@ function engineStatus(active, selected, failed) {
     ? 'Impossibile salvare la modifica. Riprova.'
     : active !== selected
       ? 'Chiudi tutte le finestre di Aegis e riapri il browser per applicare la modifica.'
-      : 'Sperimentale. Riduce la memoria usata da JavaScript e grafica. Può aumentare l’uso della CPU.'
+      : 'Il minimo di RAM: spegne la GPU, quindi video e siti 3D usano di più la CPU. Vale dal prossimo avvio.'
 }
 $('#compactFlag').onchange = (event) =>
   send('compact', event.target.checked ? 'on' : 'off')

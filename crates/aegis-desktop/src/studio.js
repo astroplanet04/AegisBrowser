@@ -307,12 +307,12 @@ const studio = (() => {
     const notes = name === 'Note'
     $('#notes').hidden = !notes
     sendLayout()
-    send('side', notes ? 'hide' : APPS[name])
+    send('side', APPS[name])
   }
   function closeSide() {
     sideApp = null
     $('#side').hidden = true
-    send('side', 'hide')
+    send('side', '')
     sendLayout()
   }
   function toggleSide() {
