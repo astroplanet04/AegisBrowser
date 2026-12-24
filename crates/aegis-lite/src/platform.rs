@@ -133,7 +133,7 @@ mod system {
     use super::*;
     use block2::RcBlock;
     use objc2::{MainThreadMarker, rc::Retained};
-    use objc2_foundation::{NSError, NSString};
+    use objc2_foundation::{NSError, NSString, NSURL};
     use objc2_web_kit::{WKContentRuleList, WKContentRuleListStore, WKUserContentController};
     use std::{cell::RefCell, path::Path};
     use wry::WebViewExtMacOS;
@@ -175,26 +175,43 @@ mod system {
         FILTER.with(|slot| *slot.borrow_mut() = filter);
     }
 
-    pub fn set_rules(_cache: &Path, rules: Option<String>) {
+    pub fn set_rules(cache: &Path, rules: Option<String>) {
         let Some(rules) = rules else {
             install(None);
             return;
         };
         let Some(main) = MainThreadMarker::new() else {
+            eprintln!("Aegis: blocco non attivato, thread sbagliato");
             return;
         };
+        if std::fs::create_dir_all(cache).is_err() {
+            eprintln!("Aegis: blocco non attivato, cartella non scrivibile");
+            return;
+        }
+        let size = rules.len();
         // SAFETY: chiamata sul thread principale; il blocco vive finché serve a WebKit.
         unsafe {
-            let Some(store) = WKContentRuleListStore::defaultStore(main) else {
+            // Un archivio esplicito: quello predefinito dipende dal pacchetto `.app`.
+            let folder = NSURL::fileURLWithPath(&NSString::from_str(&cache.to_string_lossy()));
+            let Some(store) = WKContentRuleListStore::storeWithURL(Some(&folder), main) else {
+                eprintln!("Aegis: blocco non attivato, archivio delle regole assente");
                 return;
             };
-            let done =
-                RcBlock::new(
-                    |list: *mut WKContentRuleList, _: *mut NSError| match Retained::retain(list) {
-                        Some(list) => install(Some(list)),
-                        None => eprintln!("Aegis: regole di blocco rifiutate da WebKit"),
-                    },
-                );
+            let done = RcBlock::new(move |list: *mut WKContentRuleList, error: *mut NSError| {
+                match Retained::retain(list) {
+                    Some(list) => {
+                        install(Some(list));
+                        eprintln!("Aegis: blocco attivo ({size} byte di regole)");
+                    }
+                    None => eprintln!(
+                        "Aegis: regole di blocco rifiutate da WebKit: {}",
+                        error
+                            .as_ref()
+                            .map(|e| e.localizedDescription().to_string())
+                            .unwrap_or_default()
+                    ),
+                }
+            });
             store.compileContentRuleListForIdentifier_encodedContentRuleList_completionHandler(
                 Some(&NSString::from_str("aegis")),
                 Some(&NSString::from_str(&rules)),
