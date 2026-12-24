@@ -796,7 +796,6 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             let _ = reply.send_event(Msg::Rules(rules));
         });
     }
-    qa::start(&app);
     #[cfg(target_os = "macos")]
     let mut menu = None;
     events.run(move |event, _, flow| {

@@ -3,30 +3,37 @@
 use crate::App;
 use tao::event_loop::ControlFlow;
 
+/// Parte quando la barra si dichiara pronta: un invio a tempo può andare perso
+/// se la macchina è lenta a caricarla.
 #[cfg(feature = "qa")]
-pub fn start(app: &App) {
-    let Ok(script) = std::env::var("AEGIS_QA_SCRIPT")
-        .map(std::fs::read_to_string)
-        .unwrap_or_else(|_| Ok(String::new()))
+fn start(app: &App) {
+    static STARTED: std::sync::Once = std::sync::Once::new();
+    let Some(script) =
+        std::env::var_os("AEGIS_QA_SCRIPT").and_then(|path| std::fs::read_to_string(path).ok())
     else {
         return;
     };
-    if script.is_empty() {
-        return;
-    }
     let reply = app.proxy.clone();
-    std::thread::spawn(move || {
-        std::thread::sleep(std::time::Duration::from_secs(5));
-        let _ = reply.send_event(crate::Msg::Script(script));
-        std::thread::sleep(std::time::Duration::from_secs(240));
-        eprintln!("QA: tempo scaduto");
-        std::process::exit(2);
+    STARTED.call_once(move || {
+        std::thread::spawn(move || {
+            println!("QA: barra pronta");
+            std::thread::sleep(std::time::Duration::from_secs(3));
+            let _ = reply.send_event(crate::Msg::Script(script));
+            std::thread::sleep(std::time::Duration::from_secs(360));
+            eprintln!("QA: tempo scaduto");
+            std::process::exit(2);
+        });
     });
 }
 
 #[cfg(feature = "qa")]
 pub fn command(app: &mut App, name: &str, id: u64, value: &str, flow: &mut ControlFlow) -> bool {
     match name {
+        // Resta da gestire anche al programma.
+        "ready" => {
+            start(app);
+            return false;
+        }
         "qaLog" => println!("QA {value}"),
         "qaProbe" => {
             if let Some(view) = app.views.get(&id) {
@@ -45,9 +52,6 @@ pub fn command(app: &mut App, name: &str, id: u64, value: &str, flow: &mut Contr
     }
     true
 }
-
-#[cfg(not(feature = "qa"))]
-pub fn start(_app: &App) {}
 
 #[cfg(not(feature = "qa"))]
 pub fn command(_: &mut App, _: &str, _: u64, _: &str, _: &mut ControlFlow) -> bool {
