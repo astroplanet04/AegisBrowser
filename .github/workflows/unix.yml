@@ -1,0 +1,76 @@
+name: Linux e macOS
+on:
+  workflow_dispatch:
+  push:
+    paths: ['crates/**', 'Cargo.lock', '.github/workflows/unix.yml']
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Librerie di sistema
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev xvfb xdotool imagemagick dbus-x11
+      - run: rustup toolchain install stable --profile minimal -c clippy && rustup default stable
+      - run: cargo clippy -p aegis-lite --all-targets --locked -- -D warnings
+      - run: cargo test -p aegis-lite --locked
+      - name: Prova guidata con schermate
+        run: |
+          cargo build -p aegis-lite --release --locked --features qa
+          mkdir -p shots
+          cat > run.sh <<'SH'
+          export AEGIS_DATA="$PWD/qa-data" AEGIS_QA_SCRIPT="$PWD/crates/aegis-lite/smoke.js"
+          export WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1
+          target/release/aegis > shots/linux.log 2>&1 &
+          app=$!
+          n=10
+          while kill -0 $app 2>/dev/null; do sleep 5; import -window root shots/linux-$n.png; n=$((n+1)); done
+          wait $app
+          SH
+          xvfb-run -a -s "-screen 0 1280x860x24" dbus-run-session -- bash run.sh
+          cat shots/linux.log
+          grep -q '"failed":\[\]' <(sed 's/\\//g' shots/linux.log)
+      - name: Pacchetto .deb
+        run: |
+          cargo build -p aegis-lite --release --locked
+          bash crates/aegis-lite/packaging/linux.sh
+          sudo apt-get install -y ./dist/*.deb
+          test -x /usr/bin/aegis
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux
+          path: |
+            dist
+            shots
+  macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal -c clippy && rustup default stable && rustup target add x86_64-apple-darwin aarch64-apple-darwin
+      - run: cargo clippy -p aegis-lite --all-targets --locked -- -D warnings
+      - run: cargo test -p aegis-lite --locked
+      - name: Prova guidata con schermate
+        run: |
+          cargo build -p aegis-lite --release --locked --features qa
+          mkdir -p shots
+          AEGIS_DATA="$PWD/qa-data" AEGIS_QA_SCRIPT="$PWD/crates/aegis-lite/smoke.js" target/release/aegis > shots/macos.log 2>&1 &
+          app=$!
+          n=10
+          while kill -0 $app 2>/dev/null; do sleep 5; screencapture -x shots/macos-$n.png || true; n=$((n+1)); done
+          wait $app
+          cat shots/macos.log
+          grep -q '"failed":\[\]' <(sed 's/\\//g' shots/macos.log)
+      - name: Pacchetto .dmg
+        run: |
+          cargo build -p aegis-lite --release --locked --target aarch64-apple-darwin
+          cargo build -p aegis-lite --release --locked --target x86_64-apple-darwin
+          bash crates/aegis-lite/packaging/macos.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macos
+          path: |
+            dist
+            shots

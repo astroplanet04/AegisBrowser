@@ -412,26 +412,9 @@ impl App {
             && let Some(view) = self.views.get(&id)
         {
             let sender = self.proxy.clone();
-            let _ = view.evaluate_script_with_callback(
-                // 0: non sospendere. 1: si può anche scaricare. 2: ha testo non
-                // inviato, quindi solo pausa.
-                r#"(()=>{
-                  if (document.readyState!=='complete' ||
-                      document.fullscreenElement || document.pictureInPictureElement ||
-                      [...document.querySelectorAll('audio,video')].some(m=>
-                        (!m.paused && !m.ended) || m.srcObject?.active) ||
-                      document.querySelector('iframe[allow*="microphone"],iframe[allow*="camera"]'))
-                    return 0;
-                  const changed = e => e.type==='hidden' ? false
-                    : e.type==='checkbox' || e.type==='radio' ? e.checked!==e.defaultChecked
-                    : e.value!==e.defaultValue;
-                  return [...document.querySelectorAll('input,textarea')].some(changed) ||
-                    document.querySelector('[contenteditable]:not([contenteditable="false"])') ? 2 : 1;
-                })()"#,
-                move |s| {
-                    let _ = sender.send_event(Msg::SuspendReady(id, s.parse().unwrap_or(0)));
-                },
-            );
+            let _ = view.evaluate_script_with_callback(include_str!("idle.js"), move |s| {
+                let _ = sender.send_event(Msg::SuspendReady(id, s.parse().unwrap_or(0)));
+            });
         }
     }
 

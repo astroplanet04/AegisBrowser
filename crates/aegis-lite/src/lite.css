@@ -1,0 +1,28 @@
+/* Funzioni non disponibili fuori da Windows. */
+body.lite #addons,
+body.lite #pins,
+body.lite #chromeStore,
+body.lite #translate,
+body.lite #shieldCount,
+body.lite #privacyTotal,
+body.lite #privacy .big + p,
+body.lite #privacyTop,
+body.lite #privacy h3,
+body.lite #privacyPermissions,
+body.lite #blockedTotal,
+body.lite label:has(#importSettings),
+body.lite label:has(#targetLang),
+body.lite label:has(#compactFlag),
+body.lite label:has(#autofillFlag),
+body.lite label:has(#permissionSettings),
+body.lite [data-mode='sessions'],
+body.lite [data-mode='extensions'] {
+  display: none !important;
+}
+body.os-linux #speak {
+  display: none !important;
+}
+/* Su macOS restano i pulsanti di sistema della finestra. */
+body.os-macos .window {
+  display: none;
+}

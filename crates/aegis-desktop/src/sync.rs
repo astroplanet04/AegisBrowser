@@ -64,7 +64,7 @@ pub fn configure(dir: &Path, url: &str, passphrase: &str) -> Result<(), String> 
     let mut secret = master.to_vec();
     secret.extend_from_slice(registration.as_bytes());
     let sealed = crate::runtime::protect(&secret)
-        .map_err(|_| "Windows non è riuscito a proteggere la chiave.".to_owned())?;
+        .map_err(|_| "Il sistema non è riuscito a proteggere la chiave.".to_owned())?;
     let body = json!({"url": url.as_str(), "key": STANDARD.encode(sealed)});
     let save = || -> std::io::Result<()> {
         fs::create_dir_all(dir)?;

@@ -1,6 +1,7 @@
 #![windows_subsystem = "windows"]
 #![forbid(unsafe_code)]
 mod addons;
+mod address;
 use aegis_extension_host as runtime;
 mod app;
 mod bitwarden;
@@ -12,6 +13,7 @@ mod engine;
 mod extensions;
 mod imports;
 mod instance;
+mod layout;
 mod native_panel;
 mod package;
 mod page;
@@ -20,6 +22,7 @@ mod popup;
 mod qa;
 mod reader;
 mod session_mode;
+mod shell_page;
 mod shell_profile;
 mod store;
 mod studio;
@@ -28,6 +31,7 @@ mod translation;
 mod update;
 mod utilities;
 
+pub(crate) use address::{allowed, external, shell_origin};
 use app::App;
 use session_mode::Mode;
 use std::time::Duration;
@@ -36,7 +40,6 @@ use tao::{
     event_loop::{ControlFlow, EventLoop, EventLoopBuilder},
     window::{Window, WindowBuilder},
 };
-use url::Url;
 
 pub(crate) enum Msg {
     Preferences(String),
@@ -71,40 +74,6 @@ pub(crate) enum Msg {
     Studio(String),
 }
 
-pub(crate) fn shell_origin(s: &str) -> bool {
-    matches!(s, "http://aegis.localhost/" | "aegis://localhost/")
-}
-
-pub(crate) fn allowed(s: &str) -> bool {
-    let Some((scheme, rest)) = s.split_once("://") else {
-        return false;
-    };
-    let authority = rest.split(['/', '?', '#']).next().unwrap_or_default();
-    if !scheme.eq_ignore_ascii_case("https")
-        || authority.is_empty()
-        || authority.contains('@')
-        || s.contains('\\')
-        || s.chars().any(|c| c.is_control() || c.is_whitespace())
-    {
-        return false;
-    }
-    Url::parse(s).is_ok_and(|u| {
-        u.scheme() == "https"
-            && u.host().is_some()
-            && u.username().is_empty()
-            && u.password().is_none()
-    })
-}
-/// Indirizzo ricevuto da Windows o dalla riga di comando. HTTP diventa HTTPS.
-pub(crate) fn external(value: &str) -> Option<String> {
-    let url = match value.get(..7) {
-        Some(prefix) if prefix.eq_ignore_ascii_case("http://") => {
-            format!("https://{}", &value[7..])
-        }
-        _ => value.to_owned(),
-    };
-    allowed(&url).then_some(url)
-}
 /// Popup con dimensioni (accessi, pagamenti) o vuoti: serve la finestra vera,
 /// altrimenti la pagina perde `window.opener`.
 pub(crate) fn real_popup(url: &str, sized: bool) -> bool {

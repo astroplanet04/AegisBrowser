@@ -124,9 +124,8 @@ pub fn open(
                     .to_string(),
                 );
             }
-        })
-        .build_as_child(win)
-        .ok()?;
+        });
+    let view = crate::shell_profile::attach(view, win).ok()?;
     if !preview {
         let _ = view.focus();
     }

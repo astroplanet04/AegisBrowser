@@ -168,34 +168,25 @@ fn name(path: &Path) -> String {
 
 pub fn discover() -> Vec<Source> {
     let mut found = Vec::new();
-    let local = std::env::var_os("LOCALAPPDATA").map(PathBuf::from);
-    let roaming = std::env::var_os("APPDATA").map(PathBuf::from);
     let mut add = |label: String, path: PathBuf| {
         if path.is_file() {
             found.push(Source { label, path });
         }
     };
-    if let Some(local) = &local {
-        for (browser, folder) in [
-            ("Chrome", "Google\\Chrome\\User Data"),
-            ("Edge", "Microsoft\\Edge\\User Data"),
-            ("Brave", "BraveSoftware\\Brave-Browser\\User Data"),
-            ("Vivaldi", "Vivaldi\\User Data"),
-        ] {
-            for profile in profiles(&local.join(folder)) {
-                add(
-                    format!("{browser} · {}", name(&profile)),
-                    profile.join("Bookmarks"),
-                );
-            }
+    let (chromium, opera, firefox) = places();
+    for (browser, folder) in chromium {
+        for profile in profiles(&folder) {
+            add(
+                format!("{browser} · {}", name(&profile)),
+                profile.join("Bookmarks"),
+            );
         }
     }
-    if let Some(roaming) = &roaming {
-        add(
-            "Opera".into(),
-            roaming.join("Opera Software\\Opera Stable\\Bookmarks"),
-        );
-        for profile in profiles(&roaming.join("Mozilla\\Firefox\\Profiles")) {
+    for file in opera {
+        add("Opera".into(), file);
+    }
+    for folder in firefox {
+        for profile in profiles(&folder) {
             let latest = fs::read_dir(profile.join("bookmarkbackups"))
                 .into_iter()
                 .flatten()
@@ -209,6 +200,72 @@ pub fn discover() -> Vec<Source> {
         }
     }
     found
+}
+
+/// Cartelle Chromium, file di Opera e cartelle dei profili Firefox.
+type Places = (Vec<(&'static str, PathBuf)>, Vec<PathBuf>, Vec<PathBuf>);
+
+#[cfg(windows)]
+fn places() -> Places {
+    let mut out: Places = Default::default();
+    if let Some(local) = std::env::var_os("LOCALAPPDATA").map(PathBuf::from) {
+        for (browser, folder) in [
+            ("Chrome", "Google\\Chrome\\User Data"),
+            ("Edge", "Microsoft\\Edge\\User Data"),
+            ("Brave", "BraveSoftware\\Brave-Browser\\User Data"),
+            ("Vivaldi", "Vivaldi\\User Data"),
+        ] {
+            out.0.push((browser, local.join(folder)));
+        }
+    }
+    if let Some(roaming) = std::env::var_os("APPDATA").map(PathBuf::from) {
+        out.1
+            .push(roaming.join("Opera Software\\Opera Stable\\Bookmarks"));
+        out.2.push(roaming.join("Mozilla\\Firefox\\Profiles"));
+    }
+    out
+}
+
+#[cfg(not(windows))]
+fn places() -> Places {
+    let mut out: Places = Default::default();
+    let Some(home) = std::env::var_os("HOME").map(PathBuf::from) else {
+        return out;
+    };
+    let mac = cfg!(target_os = "macos");
+    let base = home.join(if mac {
+        "Library/Application Support"
+    } else {
+        ".config"
+    });
+    for (browser, on_mac, on_linux) in [
+        ("Chrome", "Google/Chrome", "google-chrome"),
+        ("Chromium", "Chromium", "chromium"),
+        ("Edge", "Microsoft Edge", "microsoft-edge"),
+        (
+            "Brave",
+            "BraveSoftware/Brave-Browser",
+            "BraveSoftware/Brave-Browser",
+        ),
+        ("Vivaldi", "Vivaldi", "vivaldi"),
+    ] {
+        out.0
+            .push((browser, base.join(if mac { on_mac } else { on_linux })));
+    }
+    let opera = if mac {
+        "com.operasoftware.Opera"
+    } else {
+        "opera"
+    };
+    out.1.push(base.join(opera).join("Bookmarks"));
+    if mac {
+        out.2.push(base.join("Firefox/Profiles"));
+    } else {
+        out.2.push(home.join(".mozilla/firefox"));
+        out.2
+            .push(home.join("snap/firefox/common/.mozilla/firefox"));
+    }
+    out
 }
 
 fn bytes(path: &Path) -> Option<Vec<u8>> {

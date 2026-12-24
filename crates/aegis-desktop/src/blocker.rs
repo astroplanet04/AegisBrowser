@@ -126,6 +126,15 @@ impl Rules {
     /// Solo `||dominio^` e `@@||dominio^`, al più con `$third-party`. Tutto il resto
     /// si ignora: interpretarlo a metà bloccherebbe più di quanto chiede la lista.
     fn parse<'a>(lines: impl Iterator<Item = &'a str>) -> Self {
+        let (block, allow) = Self::names(lines);
+        Self {
+            block: Compact::new(block),
+            allow: Compact::new(allow),
+        }
+    }
+
+    /// Domini da bloccare e eccezioni, ancora come testo.
+    fn names<'a>(lines: impl Iterator<Item = &'a str>) -> (HashSet<String>, HashSet<String>) {
         let mut block = HashSet::new();
         let mut allow = HashSet::new();
         let mut cancelled = Vec::new();
@@ -173,11 +182,17 @@ impl Rules {
         for domain in cancelled {
             block.remove(&domain);
         }
-        Self {
-            block: Compact::new(block),
-            allow: Compact::new(allow),
-        }
+        (block, allow)
     }
+}
+
+/// Regole in chiaro per chi non può chiedere richiesta per richiesta (WebKit).
+#[allow(dead_code)]
+pub struct Plain {
+    pub listed: Vec<String>,
+    pub exceptions: Vec<String>,
+    pub builtin: Vec<String>,
+    pub off_sites: Vec<String>,
 }
 
 #[derive(Clone)]
@@ -355,6 +370,35 @@ impl Blocker {
         top.sort_unstable_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
         top.truncate(20);
         (settings.blocked, top)
+    }
+
+    /// `None` se il blocco è spento.
+    #[allow(dead_code)]
+    pub fn plain(&self, profile: &Path) -> Option<Plain> {
+        let (lists_off, off_sites) = {
+            let settings = self.settings.lock().ok()?;
+            if settings.off {
+                return None;
+            }
+            (settings.lists_off, settings.allowed_sites.clone())
+        };
+        let text: Vec<String> = SOURCES
+            .iter()
+            .filter(|_| !lists_off)
+            .filter_map(|(name, _)| std::fs::read_to_string(profile.join("lists").join(name)).ok())
+            .collect();
+        let (listed, exceptions) = Rules::names(text.iter().flat_map(|t| t.lines()));
+        let sorted = |names: HashSet<String>| {
+            let mut names: Vec<_> = names.into_iter().collect();
+            names.sort_unstable();
+            names
+        };
+        Some(Plain {
+            listed: sorted(listed),
+            exceptions: sorted(exceptions),
+            builtin: sorted(self.domains.as_ref().clone()),
+            off_sites: sorted(off_sites),
+        })
     }
 
     pub fn blocks(&self, request: &str, page: &str) -> bool {

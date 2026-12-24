@@ -1,0 +1,46 @@
+[package]
+name = "aegis-lite"
+description = "AegisBrowser per Linux e macOS, sul motore WebKit di sistema"
+edition = "2024"
+version = "0.18.0"
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "aegis"
+path = "src/main.rs"
+
+[dependencies]
+base64 = "0.22.1"
+dirs = "6"
+lz4_flex = { version = "0.14.2", default-features = false, features = ["std", "safe-decode", "safe-encode"] }
+psl = "2"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "blocking"] }
+ring = "0.17.14"
+serde = { workspace = true, features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10.9"
+tao = "0.34"
+tempfile = "3.27"
+url = "2"
+wry = "0.53"
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+rfd = { version = "0.15.4", default-features = false }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+rfd = { version = "0.15.4", default-features = false, features = ["gtk3"] }
+gtk = "0.18"
+webkit2gtk = { version = "2.0", features = ["v2_38"] }
+webkit2gtk-sys = { version = "2.0", features = ["v2_38"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6"
+muda = "0.17"
+objc2 = "0.6"
+objc2-foundation = "0.3"
+objc2-web-kit = "0.3"
+
+[features]
+# Diagnostica usata dalla CI. Mai nella versione distribuita.
+qa = []

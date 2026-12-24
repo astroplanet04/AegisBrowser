@@ -597,7 +597,7 @@ fn toolbar(
     Ok(ui)
 }
 
-const CSP: &str = "default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:; connect-src 'self' blob:; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'";
+use crate::shell_page::CSP;
 
 /// Protocollo locale dell'interfaccia: il documento e le risorse di traduzione.
 fn serve(

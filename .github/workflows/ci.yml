@@ -10,7 +10,7 @@ jobs:
           rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal -c clippy -c rustfmt
           rustup default stable-x86_64-pc-windows-gnu
           "C:\msys64\mingw64\bin" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
-      - run: cargo fmt -p aegis-desktop -p aegis-extension-host --check
+      - run: cargo fmt -p aegis-desktop -p aegis-extension-host -p aegis-lite --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo clippy -p aegis-desktop --features qa --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked

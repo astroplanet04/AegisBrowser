@@ -37,6 +37,14 @@ pub struct Transfer {
     sent: bool,
 }
 
+/// Aggancia una vista figlia alla finestra.
+pub fn attach(
+    view: wry::WebViewBuilder<'_>,
+    win: &tao::window::Window,
+) -> wry::Result<wry::WebView> {
+    view.build_as_child(win)
+}
+
 pub const START: &str = r#"<!doctype html><meta charset=utf-8><title>Aegis</title>
 <body style="font:15px system-ui;padding:24px;color-scheme:light dark">
 <p>Aggiornamento delle impostazioni di Aegis…</p>
