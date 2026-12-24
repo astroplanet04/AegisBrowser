@@ -1,7 +1,17 @@
 //! Ciò che cambia tra un sistema e l'altro: contenitore delle viste e blocco
 //! delle richieste dentro il motore.
+use std::sync::atomic::{AtomicBool, Ordering};
 use tao::window::Window;
 use wry::{WebView, WebViewBuilder};
+
+/// Vero da quando il motore ha accettato le regole.
+static ACTIVE: AtomicBool = AtomicBool::new(false);
+
+/// Letto solo dalla diagnostica della CI.
+#[cfg_attr(not(feature = "qa"), allow(dead_code))]
+pub fn blocking() -> bool {
+    ACTIVE.load(Ordering::Relaxed)
+}
 
 #[cfg(target_os = "linux")]
 mod system {
@@ -84,6 +94,7 @@ mod system {
     }
 
     fn install(filter: *mut ffi::WebKitUserContentFilter) {
+        ACTIVE.store(!filter.is_null(), Ordering::Relaxed);
         let old = FILTER.with(|slot| slot.replace(filter));
         VIEWS.with(|views| {
             for manager in views.borrow().iter() {
@@ -161,6 +172,7 @@ mod system {
     }
 
     fn install(filter: Option<Retained<WKContentRuleList>>) {
+        ACTIVE.store(filter.is_some(), Ordering::Relaxed);
         VIEWS.with(|views| {
             for controller in views.borrow().iter() {
                 // SAFETY: oggetti WebKit usati sul thread principale.

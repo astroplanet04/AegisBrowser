@@ -7,6 +7,11 @@
       window.qaAnswer = (raw) => resolve(JSON.parse(raw))
       send('qaProbe', script)
     })
+  const rulesActive = () =>
+    new Promise((resolve) => {
+      window.qaAnswer = resolve
+      send('qaRules')
+    })
   const failed = []
   const check = (name, ok) => {
     say({ check: name, ok: !!ok })
@@ -25,8 +30,19 @@
         s.onload=()=>window.__aegis[k]='loaded';s.onerror=()=>window.__aegis[k]='blocked';
         document.head.append(s)}}
       return window.__aegis})()`
+    if (!document.body.classList.contains('os-windows')) {
+      let active = false
+      for (let i = 0; i < 60 && !active; i++) {
+        active = await rulesActive()
+        if (!active) await wait(2000)
+      }
+      check('blocco attivo', active)
+      await wait(3000)
+      send('reload')
+      await wait(8000)
+    }
     await probe(load)
-    await wait(7000)
+    await wait(10000)
     const result = await probe(load)
     say(result)
     if (document.body.classList.contains('os-windows'))
@@ -39,7 +55,8 @@
     favorite()
     check('preferito salvato', saved.some((x) => x.url.includes('example.org')))
     add('https://www.wikipedia.org/')
-    await wait(9000)
+    for (let i = 0; i < 20 && !/wikipedia/i.test(current().title); i++)
+      await wait(2000)
     check('seconda scheda', pages.length === 2 && /wikipedia/i.test(current().title))
 
     mainMenu()

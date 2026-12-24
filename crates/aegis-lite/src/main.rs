@@ -151,6 +151,8 @@ struct App {
     waiting: Vec<String>,
     blocker: Blocker,
     shield: String,
+    /// Ultime regole compilate: le stesse non si ricompilano.
+    rules: Option<Option<String>>,
     dir: PathBuf,
     mode: Mode,
     sources: Vec<bookmarks::Source>,
@@ -663,7 +665,12 @@ impl App {
             }
             Msg::Update(result, asked) => self.script(&format!("updateResult({result},{asked})")),
             Msg::Script(code) => self.script(&code),
-            Msg::Rules(rules) => platform::set_rules(&self.dir.join("filters"), rules),
+            Msg::Rules(rules) => {
+                if self.rules.as_ref() != Some(&rules) {
+                    self.rules = Some(rules.clone());
+                    platform::set_rules(&self.dir.join("filters"), rules);
+                }
+            }
         }
     }
 }
@@ -734,6 +741,7 @@ fn start(events: &EventLoop<Msg>) -> Result<App, Box<dyn std::error::Error>> {
         waiting: args.iter().filter_map(|a| external(a)).collect(),
         blocker,
         shield: String::new(),
+        rules: None,
         dir,
         mode,
         sources: Vec::new(),
