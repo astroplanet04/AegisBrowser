@@ -45,7 +45,7 @@ jobs:
             dist
             shots
   macos:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - run: rustup toolchain install stable --profile minimal -c clippy && rustup default stable && rustup target add x86_64-apple-darwin aarch64-apple-darwin
